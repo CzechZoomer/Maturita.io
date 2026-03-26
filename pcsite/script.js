@@ -26,7 +26,8 @@ const screens = {
   category: document.getElementById("category-screen"),
   mode:     document.getElementById("mode-screen"),
   quiz:     document.getElementById("quiz-screen"),
-  result:   document.getElementById("result-screen")
+  result:   document.getElementById("result-screen"),
+  stats:    document.getElementById("stats-screen")
 };
 
 const els = {
@@ -54,7 +55,12 @@ const els = {
   scoreRing:      document.getElementById("score-ring"),
   correctCount:   document.getElementById("correct-count"),
   incorrectCount: document.getElementById("incorrect-count"),
-  totalQuestions:  document.getElementById("total-questions")
+  totalQuestions: document.getElementById("total-questions"),
+  btnStats:       document.getElementById("btn-stats"),
+  btnBackHomeStats: document.getElementById("btn-back-home-stats"),
+  btnClearHistory:document.getElementById("btn-clear-history"),
+  historyList:    document.getElementById("history-list"),
+  progressionChart: document.getElementById("progressionChart")
 };
 
 // ── Utility ──────────────────────────────────
@@ -76,11 +82,22 @@ function showScreen(name) {
 els.btnStart.addEventListener("click", () => showScreen("category"));
 els.btnBackHome.addEventListener("click", () => showScreen("start"));
 els.btnBackCategory.addEventListener("click", () => showScreen("category"));
+els.btnBackHomeStats.addEventListener("click", () => showScreen("start"));
 els.btnQuit.addEventListener("click", () => {
   if (confirm("Opravdu chcete ukončit kvíz?")) showScreen("category");
 });
 els.btnRetry.addEventListener("click", () => startQuiz(currentCategory, quizMode));
 els.btnCategories.addEventListener("click", () => showScreen("category"));
+els.btnStats.addEventListener("click", () => {
+  renderStats();
+  showScreen("stats");
+});
+els.btnClearHistory.addEventListener("click", () => {
+  if (confirm("Opravdu chcete vymazat celou historii výsledků?")) {
+    localStorage.removeItem("itQuizHistory");
+    renderStats();
+  }
+});
 
 // Category → Mode selection
 els.categoryCards.forEach(card => {
@@ -255,10 +272,22 @@ function showResults() {
   const total = questions.length;
   const pct = Math.round((correctCount / total) * 100);
 
-  els.resultSubtitle.textContent = QUESTIONS_DB[currentCategory].name;
+  els.resultSubtitle.textContent = currentCategory === 'mix' ? 'Zkouška ze všeho' : QUESTIONS_DB[currentCategory].name;
   els.correctCount.textContent = correctCount;
   els.incorrectCount.textContent = incorrectCount;
   els.totalQuestions.textContent = total;
+
+  // Save to localStorage
+  const history = JSON.parse(localStorage.getItem('itQuizHistory') || '[]');
+  history.push({
+    date: new Date().toISOString(),
+    category: currentCategory === 'mix' ? 'Mix' : QUESTIONS_DB[currentCategory].name,
+    mode: quizMode === 'quick' ? 'Rychlokvíz' : 'Celý kvíz',
+    correct: correctCount,
+    total: total,
+    pct: pct
+  });
+  localStorage.setItem('itQuizHistory', JSON.stringify(history));
 
   // Icon and title based on score
   if (pct >= 90) {
@@ -318,4 +347,93 @@ function animateCounter(el, from, to, duration) {
     if (progress < 1) requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
+}
+
+// ── Stats / Progression ──────────────────────
+let progressionChartInst = null;
+
+function renderStats() {
+  const history = JSON.parse(localStorage.getItem('itQuizHistory') || '[]');
+  els.historyList.innerHTML = "";
+
+  if (history.length === 0) {
+    els.historyList.innerHTML = `<li class="history-empty">Zatím nemáte žádné uložené výsledky. Zkuste si první test!</li>`;
+  } else {
+    // Populate list (reverse chronologically)
+    const reversed = [...history].reverse();
+    reversed.forEach(h => {
+      const date = new Date(h.date);
+      const formattedDate = date.toLocaleDateString('cs-CZ', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const li = document.createElement("li");
+      li.className = "history-item";
+      li.innerHTML = `
+        <div class="history-item-info">
+          <span class="history-cat">${h.category} <span style="font-size:0.8rem; font-weight:normal;">(${h.mode})</span></span>
+          <span class="history-date">${formattedDate}</span>
+        </div>
+        <div class="history-score">${h.correct}/${h.total} (${h.pct}%)</div>
+      `;
+      els.historyList.appendChild(li);
+    });
+  }
+
+  // Draw Chart
+  const ctx = els.progressionChart.getContext('2d');
+  if (progressionChartInst) {
+    progressionChartInst.destroy();
+  }
+
+  if (history.length === 0) {
+    // Render blank or minimal placeholder chart if needed, but destroying is fine
+    return;
+  }
+
+  const labels = history.map((h, i) => `Zkouška ${i + 1}`);
+  const dataPts = history.map(h => h.pct);
+
+  progressionChartInst = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Úspěšnost (%)',
+        data: dataPts,
+        borderColor: '#00cec9',
+        backgroundColor: 'rgba(0, 206, 201, 0.1)',
+        borderWidth: 3,
+        pointBackgroundColor: '#6c5ce7',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        pointRadius: 5,
+        fill: true,
+        tension: 0.3
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { labels: { color: '#dfe6e9' } },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              const hist = history[context.dataIndex];
+              return `${hist.category}: ${context.parsed.y}%`;
+            }
+          }
+        }
+      },
+      scales: {
+        y: {
+          min: 0,
+          max: 100,
+          ticks: { color: '#b2bec3', stepSize: 20 },
+          grid: { color: 'rgba(255, 255, 255, 0.05)' }
+        },
+        x: {
+          ticks: { color: '#b2bec3' },
+          grid: { color: 'rgba(255, 255, 255, 0.05)' }
+        }
+      }
+    }
+  });
 }

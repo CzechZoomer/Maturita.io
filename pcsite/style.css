@@ -610,9 +610,101 @@ body {
     gap: 12px;
     flex-wrap: wrap;
 }
+.result-stat svg { width: 28px; height: 28px; }
 
 /* ══════════════════════════════════════════════
-   RESPONSIVE
+   STATS / HISTORY SCREEN
+   ══════════════════════════════════════════════ */
+.stats-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+.chart-wrapper {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    width: 100%;
+    max-width: 800px;
+    margin-bottom: 32px;
+    animation: popIn 0.5s ease;
+}
+
+.history-list-wrapper {
+    width: 100%;
+    max-width: 800px;
+}
+.history-list-wrapper h3 {
+    margin-bottom: 16px;
+    font-size: 1.2rem;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+}
+
+.history-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 8px;
+}
+
+.history-list::-webkit-scrollbar { width: 6px; }
+.history-list::-webkit-scrollbar-track { background: var(--bg); border-radius: 4px; }
+.history-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.history-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    animation: slideUp 0.3s ease;
+}
+
+.history-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.history-date {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.history-cat {
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: var(--text);
+}
+
+.history-score {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--accent);
+}
+
+.history-empty {
+    text-align: center;
+    padding: 32px;
+    color: var(--text-muted);
+    font-style: italic;
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    border: 1px dashed var(--border);
+}
+
+/* ══════════════════════════════════════════════
+   MOBILE OVERRIDES
    ══════════════════════════════════════════════ */
 @media (max-width: 600px) {
     .app-container { padding: 16px; }
