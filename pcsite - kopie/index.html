@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Kvíz – Maturitní příprava</title>
+    <meta name="description" content="Interaktivní kvíz z informatiky pro přípravu na maturitu. Programování, Hardware, Počítačové sítě, Webové technologie.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+
+        <!-- START SCREEN -->
+        <div id="start-screen" class="screen active">
+            <div class="start-content">
+                <div class="logo-icon">💻</div>
+                <h1>IT Kvíz</h1>
+                <p class="subtitle">Otestuj své znalosti z informatiky na maturitní úrovni</p>
+                <button id="btn-start" class="btn btn-primary btn-large">
+                    <span>Začít kvíz</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+                <div class="stats-preview">
+                    <div class="stat-item">
+                        <span class="stat-number">4</span>
+                        <span class="stat-label">Kategorie</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">280</span>
+                        <span class="stat-label">Otázek</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">5</span>
+                        <span class="stat-label">Možností</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CATEGORY SCREEN -->
+        <div id="category-screen" class="screen">
+            <div class="screen-header">
+                <button id="btn-back-home" class="btn btn-ghost btn-back">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    Zpět
+                </button>
+                <h2>Vyber si kategorii</h2>
+            </div>
+            <div class="categories-grid">
+                <button class="category-card" data-category="programming">
+                    <div class="category-icon">🖥️</div>
+                    <h3>Programování</h3>
+                    <p>Algoritmy, datové typy, OOP, jazyk C/Python a další</p>
+                    <span class="question-count">70 otázek</span>
+                </button>
+                <button class="category-card" data-category="hardware">
+                    <div class="category-icon">🔧</div>
+                    <h3>Hardware</h3>
+                    <p>Procesor, paměti, základní deska, periferie a další</p>
+                    <span class="question-count">70 otázek</span>
+                </button>
+                <button class="category-card" data-category="networks">
+                    <div class="category-icon">🌐</div>
+                    <h3>Počítačové sítě</h3>
+                    <p>TCP/IP, OSI model, protokoly, zabezpečení a další</p>
+                    <span class="question-count">70 otázek</span>
+                </button>
+                <button class="category-card" data-category="web">
+                    <div class="category-icon">🌍</div>
+                    <h3>Webové technologie</h3>
+                    <p>HTML, CSS, JavaScript, frameworky, databáze a další</p>
+                    <span class="question-count">70 otázek</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- MODE SELECTION SCREEN -->
+        <div id="mode-screen" class="screen">
+            <div class="screen-header">
+                <button id="btn-back-category" class="btn btn-ghost btn-back">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    Zpět
+                </button>
+                <h2>Vyber si režim</h2>
+                <p id="mode-category-name" class="mode-category-name">Programování</p>
+            </div>
+            <div class="mode-grid">
+                <button class="mode-card" data-mode="quick">
+                    <div class="mode-icon">⚡</div>
+                    <h3>Rychlokvíz</h3>
+                    <p>25 náhodných otázek z vybraného tématu. Rychlé a efektivní testování.</p>
+                    <span class="mode-badge">25 otázek</span>
+                </button>
+                <button class="mode-card" data-mode="full">
+                    <div class="mode-icon">📖</div>
+                    <h3>Celý kvíz</h3>
+                    <p>Všechny otázky z vybraného tématu. Kompletní příprava na maturitu.</p>
+                    <span class="mode-badge" id="full-mode-count">70 otázek</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- QUIZ SCREEN -->
+        <div id="quiz-screen" class="screen">
+            <div class="quiz-header">
+                <div class="quiz-top-bar">
+                    <button id="btn-quit" class="btn btn-ghost btn-back">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                        Ukončit
+                    </button>
+                    <span id="quiz-category-label" class="category-badge">Programování</span>
+                    <span id="question-counter" class="question-counter">1 / 50</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div id="progress-bar" class="progress-bar" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="quiz-body">
+                <div id="question-card" class="question-card">
+                    <h2 id="question-text" class="question-text">Otázka se načítá...</h2>
+                </div>
+                <div id="answers-container" class="answers-container">
+                    <!-- Answers will be injected by JS -->
+                </div>
+                <div class="quiz-footer">
+                    <div id="feedback" class="feedback hidden"></div>
+                    <button id="btn-next" class="btn btn-primary btn-next" disabled>
+                        <span>Další otázka</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULT SCREEN -->
+        <div id="result-screen" class="screen">
+            <div class="result-content">
+                <div id="result-icon" class="result-icon">🏆</div>
+                <h2 id="result-title">Výsledky</h2>
+                <p id="result-subtitle" class="result-subtitle">Programování</p>
+
+                <div class="score-circle-container">
+                    <svg class="score-circle" viewBox="0 0 120 120">
+                        <circle class="score-bg" cx="60" cy="60" r="52" />
+                        <circle id="score-ring" class="score-ring" cx="60" cy="60" r="52" />
+                    </svg>
+                    <div class="score-text">
+                        <span id="score-percent" class="score-percent">0%</span>
+                    </div>
+                </div>
+
+                <div class="result-stats">
+                    <div class="result-stat correct">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                        <div>
+                            <span class="stat-val" id="correct-count">0</span>
+                            <span class="stat-lbl">Správně</span>
+                        </div>
+                    </div>
+                    <div class="result-stat incorrect">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                        <div>
+                            <span class="stat-val" id="incorrect-count">0</span>
+                            <span class="stat-lbl">Špatně</span>
+                        </div>
+                    </div>
+                    <div class="result-stat total">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                        <div>
+                            <span class="stat-val" id="total-questions">50</span>
+                            <span class="stat-lbl">Celkem</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-actions">
+                    <button id="btn-retry" class="btn btn-primary">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
+                        Zkusit znovu
+                    </button>
+                    <button id="btn-categories" class="btn btn-outline">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                        Výběr kategorie
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="questions-programming.js"></script>
+    <script src="questions-hardware.js"></script>
+    <script src="questions-networks.js"></script>
+    <script src="questions-web.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
